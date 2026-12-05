@@ -1,31 +1,354 @@
-سیستم حسابداری
-Accounting System
-☀️ حالت روشن
-English
-پشتیبان‌گیری
-داشبورد
-خلاصه وضعیت حساب‌های شما
-ذخیره در همین دستگاه
-داشبورد
-فروش
-خرید
-مشتریان
-موجودی
-گزارش‌ها
-مجموع فروش
-0
-مجموع خرید
-0
-تعداد مشتریان
-0
-تفاوت فروش و خرید
-0
-آخرین معاملات
-تاریخ
-نوع
-مشتری / طرف حساب
-وزن (گرام)
-مبلغ
 
-یادآوری: اطلاعات این نسخه در مرورگر همین دستگاه ذخیره می‌شود. برای انتقال یا نگهداری امن، مرتباً از دکمه «پشتیبان‌گیری» استفاده کنید.
-Accounting System · Simple · Bilingual
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Accounting System</title>
+<style>
+:root {
+ --bg:#101114;
+ --card:#1b1d22;
+ --text:#f5f5f5;
+ --muted:#a3a5ab;
+ --border:#303239;
+ --gold:#d2aa5b;
+ --input:#252830;
+}
+body.light {
+ --bg:#f3f4f6;
+ --card:#ffffff;
+ --text:#171717;
+ --muted:#777;
+ --border:#e5e5e5;
+ --input:#f7f7f7;
+}
+* {box-sizing:border-box}
+body {
+ margin:0;
+ background:var(--bg);
+ color:var(--text);
+ font-family:Tahoma,Arial,sans-serif;
+ transition:.2s;
+}
+header {
+ background:#171717;
+ padding:20px;
+ border-bottom:2px solid var(--gold);
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:12px;
+}
+.logo {font-size:22px;font-weight:bold}
+.logo span {color:var(--gold)}
+button {
+ border:0;
+ padding:11px 16px;
+ border-radius:9px;
+ cursor:pointer;
+ font-weight:bold;
+ background:var(--gold);
+ color:#111;
+}
+button:hover {opacity:.85}
+.container {max-width:1100px;margin:25px auto;padding:15px}
+.tabs {
+ display:flex;
+ gap:8px;
+ flex-wrap:wrap;
+ margin:20px 0;
+}
+.tabs button {background:var(--card);color:var(--text)}
+.tabs button.active {background:var(--gold);color:#111}
+.cards {
+ display:grid;
+ grid-template-columns:repeat(4,1fr);
+ gap:14px;
+}
+.card,.panel {
+ background:var(--card);
+ border:1px solid var(--border);
+ border-radius:14px;
+ padding:20px;
+ margin-bottom:15px;
+}
+.card small {color:var(--muted)}
+.card h2 {color:var(--gold);font-size:23px}
+h1 {font-size:24px}
+input,select {
+ width:100%;
+ padding:12px;
+ margin:7px 0 14px;
+ border-radius:8px;
+ border:1px solid var(--border);
+ background:var(--input);
+ color:var(--text);
+}
+label {font-size:13px;color:var(--muted)}
+.formgrid {
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:10px;
+}
+table {width:100%;border-collapse:collapse;min-width:500px}
+th,td {
+ padding:12px;
+ border-bottom:1px solid var(--border);
+ text-align:right;
+}
+th {color:var(--gold)}
+.tablewrap {overflow-x:auto}
+.hidden {display:none}
+@media(max-width:700px) {
+ .cards {grid-template-columns:1fr 1fr}
+ .formgrid {grid-template-columns:1fr}
+ header {padding:15px}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">ACCOUNTING <span>SYSTEM</span></div>
+ <div>
+  <button onclick="toggleLanguage()" id="languageBtn">English</button>
+  <button onclick="toggleTheme()" id="themeBtn">☀️ Light</button>
+ </div>
+</header>
+
+<div class="container">
+ <h1 id="pageTitle">داشبورد</h1>
+
+ <div class="tabs">
+  <button class="active" onclick="showPage('dashboard',this)" data-fa="داشبورد" data-en="Dashboard">داشبورد</button>
+  <button onclick="showPage('sales',this)" data-fa="فروش" data-en="Sales">فروش</button>
+  <button onclick="showPage('purchases',this)" data-fa="خرید" data-en="Purchases">خرید</button>
+  <button onclick="showPage('customers',this)" data-fa="مشتریان" data-en="Customers">مشتریان</button>
+  <button onclick="showPage('inventory',this)" data-fa="موجودی" data-en="Inventory">موجودی</button>
+ </div>
+
+ <section id="dashboard">
+  <div class="cards">
+   <div class="card">
+    <small data-fa="مجموع فروش" data-en="Total Sales">مجموع فروش</small>
+    <h2 id="totalSales">0</h2>
+   </div>
+   <div class="card">
+    <small data-fa="مجموع خرید" data-en="Total Purchases">مجموع خرید</small>
+    <h2 id="totalPurchases">0</h2>
+   </div>
+   <div class="card">
+    <small data-fa="تعداد مشتریان" data-en="Customers">تعداد مشتریان</small>
+    <h2 id="totalCustomers">0</h2>
+   </div>
+   <div class="card">
+    <small data-fa="تفاوت فروش و خرید" data-en="Difference">تفاوت فروش و خرید</small>
+    <h2 id="difference">0</h2>
+   </div>
+  </div>
+  <div class="panel">
+   <h3 data-fa="آخرین معاملات" data-en="Recent Transactions">آخرین معاملات</h3>
+   <div class="tablewrap">
+    <table>
+     <thead><tr>
+      <th>تاریخ</th><th>نوع</th><th>طرف حساب</th><th>وزن</th><th>مبلغ</th>
+     </tr></thead>
+     <tbody id="recentRows"></tbody>
+    </table>
+   </div>
+  </div>
+ </section>
+
+ <section id="sales" class="hidden">
+  <div class="panel">
+   <h3 data-fa="ثبت فروش جدید" data-en="New Sale">ثبت فروش جدید</h3>
+   <form id="saleForm" class="formgrid">
+    <div><label>نام مشتری</label><input name="person" required></div>
+    <div><label>تاریخ</label><input name="date" type="date" required></div>
+    <div><label>وزن (گرام)</label><input name="weight" type="number" step=".001" required></div>
+    <div><label>عیار</label>
+     <select name="karat"><option>18</option><option>21</option><option>22</option><option>24</option></select>
+    </div>
+    <div><label>قیمت فی گرام</label><input name="price" type="number" required></div>
+    <div><label>واحد پول</label>
+     <select name="currency"><option>AFN</option><option>USD</option><option>EUR</option></select>
+    </div>
+    <div><button type="submit">ثبت فروش</button></div>
+   </form>
+  </div>
+  <div class="panel">
+   <h3>فهرست فروش‌ها</h3>
+   <div class="tablewrap"><table>
+    <thead><tr><th>تاریخ</th><th>مشتری</th><th>وزن</th><th>مبلغ</th><th>حذف</th></tr></thead>
+    <tbody id="salesRows"></tbody>
+   </table></div>
+  </div>
+ </section>
+
+ <section id="purchases" class="hidden">
+  <div class="panel">
+   <h3>ثبت خرید جدید</h3>
+   <form id="purchaseForm" class="formgrid">
+    <div><label>نام فروشنده</label><input name="person" required></div>
+    <div><label>تاریخ</label><input name="date" type="date" required></div>
+    <div><label>وزن (گرام)</label><input name="weight" type="number" step=".001" required></div>
+    <div><label>عیار</label>
+     <select name="karat"><option>18</option><option>21</option><option>22</option><option>24</option></select>
+    </div>
+    <div><label>قیمت فی گرام</label><input name="price" type="number" required></div>
+    <div><label>واحد پول</label>
+     <select name="currency"><option>AFN</option><option>USD</option><option>EUR</option></select>
+    </div>
+    <div><button type="submit">ثبت خرید</button></div>
+   </form>
+  </div>
+  <div class="panel">
+   <h3>فهرست خریدها</h3>
+   <div class="tablewrap"><table>
+    <thead><tr><th>تاریخ</th><th>فروشنده</th><th>وزن</th><th>مبلغ</th><th>حذف</th></tr></thead>
+    <tbody id="purchasesRows"></tbody>
+   </table></div>
+  </div>
+ </section>
+
+ <section id="customers" class="hidden">
+  <div class="panel">
+   <h3>افزودن مشتری</h3>
+   <form id="customerForm">
+    <label>نام مشتری</label><input name="name" required>
+    <label>شماره تماس</label><input name="phone">
+    <button type="submit">ذخیره مشتری</button>
+   </form>
+  </div>
+  <div class="panel">
+   <h3>مشتریان</h3>
+   <div class="tablewrap"><table>
+    <thead><tr><th>نام</th><th>شماره تماس</th><th>حذف</th></tr></thead>
+    <tbody id="customerRows"></tbody>
+   </table></div>
+  </div>
+ </section>
+
+ <section id="inventory" class="hidden">
+  <div class="cards">
+   <div class="card"><small>وزن خریداری‌شده</small><h2 id="boughtWeight">0</h2></div>
+   <div class="card"><small>وزن فروخته‌شده</small><h2 id="soldWeight">0</h2></div>
+   <div class="card"><small>تفاوت وزنی</small><h2 id="stockWeight">0</h2></div>
+  </div>
+ </section>
+
+</div>
+
+<script>
+let lang=localStorage.getItem("lang")||"fa";
+let theme=localStorage.getItem("theme")||"dark";
+let data=JSON.parse(localStorage.getItem("accountingData")||
+ '{"sales":[],"purchases":[],"customers":[]}');
+
+function save(){
+ localStorage.setItem("accountingData",JSON.stringify(data));
+ render();
+}
+function toggleTheme(){
+ theme=theme==="dark"?"light":"dark";
+ localStorage.setItem("theme",theme);
+ applyTheme();
+}
+function applyTheme(){
+ document.body.classList.toggle("light",theme==="light");
+ document.getElementById("themeBtn").textContent=
+ theme==="dark"?"☀️ Light":"🌙 Dark";
+}
+function toggleLanguage(){
+ lang=lang==="fa"?"en":"fa";
+ localStorage.setItem("lang",lang);
+ document.documentElement.lang=lang;
+ document.documentElement.dir=lang==="fa"?"rtl":"ltr";
+ document.getElementById("languageBtn").textContent=
+ lang==="fa"?"English":"دری";
+ document.querySelectorAll("[data-fa]").forEach(el=>{
+ el.textContent=el.dataset[lang];
+ });
+}
+function showPage(id,btn){
+ document.querySelectorAll("section").forEach(s=>s.classList.add("hidden"));
+ document.getElementById(id).classList.remove("hidden");
+ document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("active"));
+ btn.classList.add("active");
+ document.getElementById("pageTitle").textContent=btn.textContent;
+}
+function total(arr){return arr.reduce((s,x)=>s+x.total,0)}
+function escapeText(s){
+ return String(s).replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+function render(){
+ document.getElementById("totalSales").textContent=total(data.sales).toLocaleString();
+ document.getElementById("totalPurchases").textContent=total(data.purchases).toLocaleString();
+ document.getElementById("totalCustomers").textContent=data.customers.length;
+ document.getElementById("difference").textContent=
+ (total(data.sales)-total(data.purchases)).toLocaleString();
+
+ ["sales","purchases"].forEach(type=>{
+ let target=document.getElementById(type+"Rows");
+ target.innerHTML=data[type].slice().reverse().map(x=>`
+ <tr><td>${x.date}</td><td>${escapeText(x.person)}</td>
+ <td>${x.weight} g</td><td>${x.total.toLocaleString()} ${x.currency}</td>
+ <td><button onclick="removeItem('${type}',${x.id})">حذف</button></td></tr>
+ `).join("")||'<tr><td colspan="5">موردی ثبت نشده</td></tr>';
+ });
+ document.getElementById("customerRows").innerHTML=
+ data.customers.map(x=>`<tr><td>${escapeText(x.name)}</td>
+ <td>${escapeText(x.phone)}</td>
+ <td><button onclick="removeCustomer(${x.id})">حذف</button></td></tr>`
+ ).join("")||'<tr><td colspan="3">موردی ثبت نشده</td></tr>';
+
+ let bought=data.purchases.reduce((s,x)=>s+x.weight,0);
+ let sold=data.sales.reduce((s,x)=>s+x.weight,0);
+ document.getElementById("boughtWeight").textContent=bought.toFixed(3)+" g";
+ document.getElementById("soldWeight").textContent=sold.toFixed(3)+" g";
+ document.getElementById("stockWeight").textContent=(bought-sold).toFixed(3)+" g";
+
+ let recent=[...data.sales.map(x=>({...x,kind:"فروش"})),
+ ...data.purchases.map(x=>({...x,kind:"خرید"}))]
+ .sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8);
+ document.getElementById("recentRows").innerHTML=recent.map(x=>`
+ <tr><td>${x.date}</td><td>${x.kind}</td><td>${escapeText(x.person)}</td>
+ <td>${x.weight} g</td><td>${x.total.toLocaleString()} ${x.currency}</td></tr>
+ `).join("")||'<tr><td colspan="5">موردی ثبت نشده</td></tr>';
+}
+function addTransaction(e,type){
+ e.preventDefault();
+ let f=new FormData(e.target);
+ let weight=Number(f.get("weight"));
+ let price=Number(f.get("price"));
+ data[type].push({
+ id:Date.now(),person:f.get("person"),date:f.get("date"),
+ weight,price,karat:f.get("karat"),
+ currency:f.get("currency"),total:weight*price
+ });
+ e.target.reset();save();
+}
+document.getElementById("saleForm").addEventListener("submit",e=>addTransaction(e,"sales"));
+document.getElementById("purchaseForm").addEventListener("submit",e=>addTransaction(e,"purchases"));
+document.getElementById("customerForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ let f=new FormData(e.target);
+ data.customers.push({id:Date.now(),name:f.get("name"),phone:f.get("phone")});
+ e.target.reset();save();
+});
+function removeItem(type,id){
+ if(confirm("حذف شود؟")){data[type]=data[type].filter(x=>x.id!==id);save()}
+}
+function removeCustomer(id){
+ if(confirm("حذف شود؟")){data.customers=data.customers.filter(x=>x.id!==id);save()}
+}
+applyTheme();
+toggleLanguage();
+render();
+</script>
+</body>
+</html>
