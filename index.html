@@ -3,352 +3,350 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Accounting System</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gold Ledger | Accounting</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root {
- --bg:#101114;
- --card:#1b1d22;
- --text:#f5f5f5;
- --muted:#a3a5ab;
- --border:#303239;
- --gold:#d2aa5b;
- --input:#252830;
+:root{
+ --bg:#101114;--panel:#191a20;--panel2:#202128;--text:#f5f5f5;
+ --muted:#9699a5;--gold:#d6ae55;--gold2:#f2d48b;
+ --border:#2b2d35;--green:#42c99a;--red:#f07878;
 }
-body.light {
- --bg:#f3f4f6;
- --card:#ffffff;
- --text:#171717;
- --muted:#777;
- --border:#e5e5e5;
- --input:#f7f7f7;
+body.light{
+ --bg:#f3f4f7;--panel:#fff;--panel2:#f0f1f5;--text:#20212a;
+ --muted:#747987;--gold:#a77b22;--gold2:#c39536;
+ --border:#e3e5eb;--green:#168b66;--red:#d84d55;
 }
-* {box-sizing:border-box}
-body {
- margin:0;
- background:var(--bg);
- color:var(--text);
- font-family:Tahoma,Arial,sans-serif;
- transition:.2s;
-}
-header {
- background:#171717;
- padding:20px;
- border-bottom:2px solid var(--gold);
- display:flex;
- justify-content:space-between;
- align-items:center;
- flex-wrap:wrap;
- gap:12px;
-}
-.logo {font-size:22px;font-weight:bold}
-.logo span {color:var(--gold)}
-button {
- border:0;
- padding:11px 16px;
- border-radius:9px;
- cursor:pointer;
- font-weight:bold;
- background:var(--gold);
- color:#111;
-}
-button:hover {opacity:.85}
-.container {max-width:1100px;margin:25px auto;padding:15px}
-.tabs {
- display:flex;
- gap:8px;
- flex-wrap:wrap;
- margin:20px 0;
-}
-.tabs button {background:var(--card);color:var(--text)}
-.tabs button.active {background:var(--gold);color:#111}
-.cards {
- display:grid;
- grid-template-columns:repeat(4,1fr);
- gap:14px;
-}
-.card,.panel {
- background:var(--card);
- border:1px solid var(--border);
- border-radius:14px;
- padding:20px;
- margin-bottom:15px;
-}
-.card small {color:var(--muted)}
-.card h2 {color:var(--gold);font-size:23px}
-h1 {font-size:24px}
-input,select {
- width:100%;
- padding:12px;
- margin:7px 0 14px;
- border-radius:8px;
- border:1px solid var(--border);
- background:var(--input);
- color:var(--text);
-}
-label {font-size:13px;color:var(--muted)}
-.formgrid {
- display:grid;
- grid-template-columns:1fr 1fr;
- gap:10px;
-}
-table {width:100%;border-collapse:collapse;min-width:500px}
-th,td {
- padding:12px;
- border-bottom:1px solid var(--border);
- text-align:right;
-}
-th {color:var(--gold)}
-.tablewrap {overflow-x:auto}
-.hidden {display:none}
-@media(max-width:700px) {
- .cards {grid-template-columns:1fr 1fr}
- .formgrid {grid-template-columns:1fr}
- header {padding:15px}
-}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Vazirmatn,Inter,sans-serif;transition:.2s}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.login{min-height:100vh;display:grid;place-items:center;padding:20px}
+.login-card{width:min(420px,100%);background:var(--panel);border:1px solid var(--border);border-radius:24px;padding:35px;text-align:center}
+.logo{width:60px;height:60px;border-radius:18px;background:linear-gradient(135deg,#f4d98f,#a77b22);display:grid;place-items:center;color:#171717;font-size:27px;margin:auto auto 18px}
+.login h1{font-size:25px;margin:8px 0}
+.muted{color:var(--muted);font-size:13px}
+.google{width:100%;padding:13px;border:1px solid var(--border);background:var(--panel2);color:var(--text);border-radius:12px;margin-top:24px;font-weight:700}
+.google:hover{border-color:var(--gold)}
+#app{display:none}
+.topbar{height:75px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 5%;background:var(--panel)}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800}
+.brand-icon{width:40px;height:40px;border-radius:12px;background:var(--gold);color:#171717;display:grid;place-items:center;font-size:20px}
+.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:2px}
+.actions{display:flex;gap:8px;align-items:center}
+.icon-btn{border:1px solid var(--border);background:var(--panel2);color:var(--text);padding:9px 12px;border-radius:10px}
+.profile{font-size:12px;color:var(--muted);max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.layout{max-width:1200px;margin:30px auto;padding:0 20px}
+.welcome{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:25px}
+h2{font-size:23px;margin:0 0 5px}
+.gold-text{color:var(--gold2)}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:17px;padding:20px;min-width:0}
+.card .label{font-size:12px;color:var(--muted)}
+.card .number{font-size:25px;font-weight:800;margin-top:12px;overflow-wrap:anywhere}
+.green{color:var(--green)}.red{color:var(--red)}.gold{color:var(--gold2)}
+.section{margin-top:25px;background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:22px}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px}
+.section h3{margin:0;font-size:16px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{border:1px solid var(--border);background:var(--panel2);color:var(--muted);padding:9px 14px;border-radius:10px;font-size:12px}
+.tab.active{background:var(--gold);border-color:var(--gold);color:#171717;font-weight:800}
+.form-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:7px}
+.field input,.field select{width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:12px;outline:none}
+.field input:focus,.field select:focus{border-color:var(--gold)}
+.primary{background:var(--gold);color:#171717;border:0;border-radius:10px;padding:12px 20px;font-weight:800}
+.primary:hover{background:var(--gold2)}
+.submit-row{margin-top:15px;display:flex;justify-content:flex-end}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:600px}
+th,td{text-align:right;padding:13px 10px;border-bottom:1px solid var(--border);font-size:12px}
+th{color:var(--muted);font-weight:600}
+td{color:var(--text)}
+.delete{border:0;background:transparent;color:var(--red);font-size:17px}
+.empty{text-align:center;color:var(--muted);padding:30px}
+.note{font-size:11px;color:var(--muted);line-height:2;margin-top:14px}
+#message{font-size:12px;color:var(--gold2);margin-top:12px}
+@media(max-width:800px){.cards{grid-template-columns:repeat(2,1fr)}.form-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:500px){.layout{padding:0 12px;margin:20px auto}.topbar{padding:0 12px}.profile{display:none}.welcome{align-items:flex-start;flex-direction:column}.cards{gap:9px}.card{padding:14px}.card .number{font-size:20px}.section{padding:15px}.form-grid{grid-template-columns:1fr}.brand{font-size:13px}}
 </style>
 </head>
 <body>
 
-<header>
- <div class="logo">ACCOUNTING <span>SYSTEM</span></div>
- <div>
-  <button onclick="toggleLanguage()" id="languageBtn">English</button>
-  <button onclick="toggleTheme()" id="themeBtn">☀️ Light</button>
+<div class="login" id="login">
+ <div class="login-card">
+  <div class="logo">◆</div>
+  <h1>Gold <span class="gold-text">Ledger</span></h1>
+  <p class="muted" id="loginDesc">سیستم هوشمند حسابداری طلافروشی</p>
+  <button class="google" onclick="loginGoogle()">✦ &nbsp; ورود با حساب Google</button>
+  <div id="message"></div>
+  <p class="note">اطلاعات هر حساب به‌صورت جداگانه ذخیره می‌شود.</p>
  </div>
-</header>
+</div>
 
-<div class="container">
- <h1 id="pageTitle">داشبورد</h1>
-
- <div class="tabs">
-  <button class="active" onclick="showPage('dashboard',this)" data-fa="داشبورد" data-en="Dashboard">داشبورد</button>
-  <button onclick="showPage('sales',this)" data-fa="فروش" data-en="Sales">فروش</button>
-  <button onclick="showPage('purchases',this)" data-fa="خرید" data-en="Purchases">خرید</button>
-  <button onclick="showPage('customers',this)" data-fa="مشتریان" data-en="Customers">مشتریان</button>
-  <button onclick="showPage('inventory',this)" data-fa="موجودی" data-en="Inventory">موجودی</button>
- </div>
-
- <section id="dashboard">
-  <div class="cards">
-   <div class="card">
-    <small data-fa="مجموع فروش" data-en="Total Sales">مجموع فروش</small>
-    <h2 id="totalSales">0</h2>
-   </div>
-   <div class="card">
-    <small data-fa="مجموع خرید" data-en="Total Purchases">مجموع خرید</small>
-    <h2 id="totalPurchases">0</h2>
-   </div>
-   <div class="card">
-    <small data-fa="تعداد مشتریان" data-en="Customers">تعداد مشتریان</small>
-    <h2 id="totalCustomers">0</h2>
-   </div>
-   <div class="card">
-    <small data-fa="تفاوت فروش و خرید" data-en="Difference">تفاوت فروش و خرید</small>
-    <h2 id="difference">0</h2>
-   </div>
+<div id="app">
+ <header class="topbar">
+  <div class="brand">
+   <div class="brand-icon">◆</div>
+   <div>GOLD LEDGER<small>ACCOUNTING SYSTEM</small></div>
   </div>
-  <div class="panel">
-   <h3 data-fa="آخرین معاملات" data-en="Recent Transactions">آخرین معاملات</h3>
-   <div class="tablewrap">
+  <div class="actions">
+   <span class="profile" id="userEmail"></span>
+   <button class="icon-btn" onclick="toggleLanguage()" id="langBtn">EN</button>
+   <button class="icon-btn" onclick="toggleTheme()" id="themeBtn">☀</button>
+   <button class="icon-btn" onclick="logout()" id="logoutBtn">خروج</button>
+  </div>
+ </header>
+
+ <main class="layout">
+  <div class="welcome">
+   <div>
+    <h2 id="hello">خوش آمدید</h2>
+    <div class="muted" id="today"></div>
+   </div>
+   <div class="gold-text" style="font-weight:800">◆ GOLD LEDGER</div>
+  </div>
+
+  <div class="cards">
+   <div class="card"><div class="label" id="profitLabel">فایده خالص این هفته</div><div class="number green" id="weekProfit">0</div></div>
+   <div class="card"><div class="label" id="lossLabel">زیان معاملات این هفته</div><div class="number red" id="weekLoss">0</div></div>
+   <div class="card"><div class="label" id="salesLabel">مجموع فروش این هفته</div><div class="number gold" id="weekSales">0</div></div>
+   <div class="card"><div class="label" id="expenseLabel">مصارف این هفته</div><div class="number" id="weekExpenses">0</div></div>
+  </div>
+
+  <div class="section">
+   <div class="section-head"><h3 id="newEntry">ثبت معامله جدید</h3></div>
+   <div class="tabs">
+    <button class="tab active" onclick="setType('sale',this)" id="saleTab">فروش طلا</button>
+    <button class="tab" onclick="setType('purchase',this)" id="purchaseTab">خرید طلا</button>
+    <button class="tab" onclick="setType('expense',this)" id="expenseTab">مصارف</button>
+   </div>
+   <form id="entryForm" style="margin-top:20px">
+    <div class="form-grid">
+     <div class="field"><label id="dateLabel">تاریخ</label><input type="date" id="date" required></div>
+     <div class="field"><label id="customerLabel">نام مشتری / توضیحات</label><input id="customer" placeholder="نام مشتری"></div>
+     <div class="field"><label id="weightLabel">وزن (گرام)</label><input type="number" id="weight" step="0.001" min="0" placeholder="0.000"></div>
+     <div class="field"><label id="amountLabel">مبلغ معامله (افغانی)</label><input type="number" id="amount" min="0" step="0.01" required placeholder="0"></div>
+     <div class="field" id="costField"><label id="costLabel">قیمت تمام‌شده طلا (افغانی)</label><input type="number" id="cost" min="0" step="0.01" placeholder="0"></div>
+     <div class="field" id="karatField"><label id="karatLabel">عیار</label>
+      <select id="karat"><option>24</option><option>22</option><option selected>18</option><option>21</option><option>14</option></select>
+     </div>
+    </div>
+    <div class="submit-row"><button class="primary" type="submit" id="saveBtn">+ ثبت اطلاعات</button></div>
+   </form>
+   <div class="note" id="formNote">برای محاسبه دقیق سود فروش، قیمت تمام‌شده همان طلای فروخته‌شده را وارد کنید.</div>
+  </div>
+
+  <div class="section">
+   <div class="section-head">
+    <h3 id="historyTitle">تاریخچه معاملات</h3>
+    <span class="muted" id="recordCount">0</span>
+   </div>
+   <div class="table-wrap">
     <table>
      <thead><tr>
-      <th>تاریخ</th><th>نوع</th><th>طرف حساب</th><th>وزن</th><th>مبلغ</th>
+      <th id="thDate">تاریخ</th><th id="thType">نوع</th><th id="thCustomer">مشتری / توضیحات</th>
+      <th id="thWeight">وزن</th><th id="thAmount">مبلغ</th><th id="thProfit">سود / زیان</th><th></th>
      </tr></thead>
-     <tbody id="recentRows"></tbody>
+     <tbody id="entries"><tr><td colspan="7" class="empty">هنوز اطلاعاتی ثبت نشده است.</td></tr></tbody>
     </table>
    </div>
   </div>
- </section>
-
- <section id="sales" class="hidden">
-  <div class="panel">
-   <h3 data-fa="ثبت فروش جدید" data-en="New Sale">ثبت فروش جدید</h3>
-   <form id="saleForm" class="formgrid">
-    <div><label>نام مشتری</label><input name="person" required></div>
-    <div><label>تاریخ</label><input name="date" type="date" required></div>
-    <div><label>وزن (گرام)</label><input name="weight" type="number" step=".001" required></div>
-    <div><label>عیار</label>
-     <select name="karat"><option>18</option><option>21</option><option>22</option><option>24</option></select>
-    </div>
-    <div><label>قیمت فی گرام</label><input name="price" type="number" required></div>
-    <div><label>واحد پول</label>
-     <select name="currency"><option>AFN</option><option>USD</option><option>EUR</option></select>
-    </div>
-    <div><button type="submit">ثبت فروش</button></div>
-   </form>
-  </div>
-  <div class="panel">
-   <h3>فهرست فروش‌ها</h3>
-   <div class="tablewrap"><table>
-    <thead><tr><th>تاریخ</th><th>مشتری</th><th>وزن</th><th>مبلغ</th><th>حذف</th></tr></thead>
-    <tbody id="salesRows"></tbody>
-   </table></div>
-  </div>
- </section>
-
- <section id="purchases" class="hidden">
-  <div class="panel">
-   <h3>ثبت خرید جدید</h3>
-   <form id="purchaseForm" class="formgrid">
-    <div><label>نام فروشنده</label><input name="person" required></div>
-    <div><label>تاریخ</label><input name="date" type="date" required></div>
-    <div><label>وزن (گرام)</label><input name="weight" type="number" step=".001" required></div>
-    <div><label>عیار</label>
-     <select name="karat"><option>18</option><option>21</option><option>22</option><option>24</option></select>
-    </div>
-    <div><label>قیمت فی گرام</label><input name="price" type="number" required></div>
-    <div><label>واحد پول</label>
-     <select name="currency"><option>AFN</option><option>USD</option><option>EUR</option></select>
-    </div>
-    <div><button type="submit">ثبت خرید</button></div>
-   </form>
-  </div>
-  <div class="panel">
-   <h3>فهرست خریدها</h3>
-   <div class="tablewrap"><table>
-    <thead><tr><th>تاریخ</th><th>فروشنده</th><th>وزن</th><th>مبلغ</th><th>حذف</th></tr></thead>
-    <tbody id="purchasesRows"></tbody>
-   </table></div>
-  </div>
- </section>
-
- <section id="customers" class="hidden">
-  <div class="panel">
-   <h3>افزودن مشتری</h3>
-   <form id="customerForm">
-    <label>نام مشتری</label><input name="name" required>
-    <label>شماره تماس</label><input name="phone">
-    <button type="submit">ذخیره مشتری</button>
-   </form>
-  </div>
-  <div class="panel">
-   <h3>مشتریان</h3>
-   <div class="tablewrap"><table>
-    <thead><tr><th>نام</th><th>شماره تماس</th><th>حذف</th></tr></thead>
-    <tbody id="customerRows"></tbody>
-   </table></div>
-  </div>
- </section>
-
- <section id="inventory" class="hidden">
-  <div class="cards">
-   <div class="card"><small>وزن خریداری‌شده</small><h2 id="boughtWeight">0</h2></div>
-   <div class="card"><small>وزن فروخته‌شده</small><h2 id="soldWeight">0</h2></div>
-   <div class="card"><small>تفاوت وزنی</small><h2 id="stockWeight">0</h2></div>
-  </div>
- </section>
-
+  <p class="note" id="footerNote">Gold Ledger — اطلاعات شما به حساب Google تان وصل است.</p>
+ </main>
 </div>
 
 <script>
-let lang=localStorage.getItem("lang")||"fa";
-let theme=localStorage.getItem("theme")||"dark";
-let data=JSON.parse(localStorage.getItem("accountingData")||
- '{"sales":[],"purchases":[],"customers":[]}');
+// 1. تنظیمات Firebase خود را اینجا وارد کنید
+const firebaseConfig = {
+ apiKey: "YOUR_API_KEY",
+ authDomain: "YOUR_PROJECT.firebaseapp.com",
+ projectId: "YOUR_PROJECT_ID",
+ storageBucket: "YOUR_PROJECT.appspot.com",
+ messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+ appId: "YOUR_APP_ID"
+};
 
-function save(){
- localStorage.setItem("accountingData",JSON.stringify(data));
+let db, auth, currentUser, records=[];
+let currentType='sale';
+let lang=localStorage.getItem('gl-lang')||'fa';
+
+const words={
+ fa:{
+  desc:'سیستم هوشمند حسابداری طلافروشی',login:'ورود با حساب Google',
+  hello:'خوش آمدید',profit:'فایده خالص این هفته',loss:'زیان معاملات این هفته',
+  sales:'مجموع فروش این هفته',expenses:'مصارف این هفته',newEntry:'ثبت معامله جدید',
+  sale:'فروش طلا',purchase:'خرید طلا',expense:'مصارف',date:'تاریخ',
+  customer:'نام مشتری / توضیحات',weight:'وزن (گرام)',amount:'مبلغ معامله (افغانی)',
+  cost:'قیمت تمام‌شده طلا (افغانی)',karat:'عیار',save:'ثبت اطلاعات',
+  note:'برای محاسبه دقیق سود فروش، قیمت تمام‌شده همان طلای فروخته‌شده را وارد کنید.',
+  history:'تاریخچه معاملات',thDate:'تاریخ',thType:'نوع',thCustomer:'مشتری / توضیحات',
+  thWeight:'وزن',thAmount:'مبلغ',thProfit:'سود / زیان',empty:'هنوز اطلاعاتی ثبت نشده است.',
+  logout:'خروج',footer:'Gold Ledger — اطلاعات شما به حساب Google تان وصل است.',
+  saleName:'فروش',purchaseName:'خرید',expenseName:'مصرف',delete:'حذف',
+  loginError:'ورود ناموفق بود. تنظیمات Firebase را بررسی کنید.'
+ },
+ en:{
+  desc:'Smart Gold Shop Accounting System',login:'Sign in with Google',
+  hello:'Welcome back',profit:'Net profit this week',loss:'Trading loss this week',
+  sales:'Total sales this week',expenses:'Expenses this week',newEntry:'Add new transaction',
+  sale:'Gold Sale',purchase:'Gold Purchase',expense:'Expenses',date:'Date',
+  customer:'Customer / Description',weight:'Weight (grams)',amount:'Transaction amount (AFN)',
+  cost:'Gold cost basis (AFN)',karat:'Karat',save:'Save record',
+  note:'For accurate sales profit, enter the cost basis of the gold sold.',
+  history:'Transaction history',thDate:'Date',thType:'Type',thCustomer:'Customer / Description',
+  thWeight:'Weight',thAmount:'Amount',thProfit:'Profit / Loss',empty:'No records yet.',
+  logout:'Sign out',footer:'Gold Ledger — Your data is connected to your Google account.',
+  saleName:'Sale',purchaseName:'Purchase',expenseName:'Expense',delete:'Delete',
+  loginError:'Login failed. Check your Firebase configuration.'
+ }
+};
+function t(key){return words[lang][key]||key}
+function money(n){return new Intl.NumberFormat(lang==='fa'?'fa-AF':'en-US',{maximumFractionDigits:2}).format(Number(n)||0)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+function applyLanguage(){
+ document.documentElement.lang=lang;
+ document.documentElement.dir=lang==='fa'?'rtl':'ltr';
+ const ids={
+ loginDesc:'desc',hello:'hello',profitLabel:'profit',lossLabel:'loss',
+ salesLabel:'sales',expenseLabel:'expenses',newEntry:'newEntry',
+ saleTab:'sale',purchaseTab:'purchase',expenseTab:'expense',
+ dateLabel:'date',customerLabel:'customer',weightLabel:'weight',
+ amountLabel:'amount',costLabel:'cost',karatLabel:'karat',
+ saveBtn:'save',formNote:'note',historyTitle:'history',
+ thDate:'thDate',thType:'thType',thCustomer:'thCustomer',
+ thWeight:'thWeight',thAmount:'thAmount',thProfit:'thProfit',
+ logoutBtn:'logout',footerNote:'footer'
+ };
+ Object.entries(ids).forEach(([id,key])=>document.getElementById(id).textContent=t(key));
+ document.getElementById('langBtn').textContent=lang==='fa'?'EN':'دری';
+ document.getElementById('loginDesc').textContent=t('desc');
  render();
 }
-function toggleTheme(){
- theme=theme==="dark"?"light":"dark";
- localStorage.setItem("theme",theme);
- applyTheme();
+function toggleLanguage(){lang=lang==='fa'?'en':'fa';localStorage.setItem('gl-lang',lang);applyLanguage()}
+function toggleTheme(){document.body.classList.toggle('light');localStorage.setItem('gl-theme',document.body.classList.contains('light')?'light':'dark')}
+if(localStorage.getItem('gl-theme')==='light')document.body.classList.add('light');
+
+function setType(type,btn){
+ currentType=type;
+ document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+ btn.classList.add('active');
+ document.getElementById('costField').style.display=type==='sale'?'block':'none';
+ document.getElementById('karatField').style.display=type==='expense'?'none':'block';
+ document.getElementById('weight').required=type!=='expense';
+ document.getElementById('weight').disabled=type==='expense';
 }
-function applyTheme(){
- document.body.classList.toggle("light",theme==="light");
- document.getElementById("themeBtn").textContent=
- theme==="dark"?"☀️ Light":"🌙 Dark";
-}
-function toggleLanguage(){
- lang=lang==="fa"?"en":"fa";
- localStorage.setItem("lang",lang);
- document.documentElement.lang=lang;
- document.documentElement.dir=lang==="fa"?"rtl":"ltr";
- document.getElementById("languageBtn").textContent=
- lang==="fa"?"English":"دری";
- document.querySelectorAll("[data-fa]").forEach(el=>{
- el.textContent=el.dataset[lang];
+function startFirebase(){
+ if(firebaseConfig.apiKey==='YOUR_API_KEY')return;
+ firebase.initializeApp(firebaseConfig);
+ auth=firebase.auth();
+ db=firebase.firestore();
+ auth.onAuthStateChanged(user=>{
+  if(user){
+   currentUser=user;
+   document.getElementById('login').style.display='none';
+   document.getElementById('app').style.display='block';
+   document.getElementById('userEmail').textContent=user.email;
+   listenRecords();
+  }else{
+   document.getElementById('login').style.display='grid';
+   document.getElementById('app').style.display='none';
+  }
  });
 }
-function showPage(id,btn){
- document.querySelectorAll("section").forEach(s=>s.classList.add("hidden"));
- document.getElementById(id).classList.remove("hidden");
- document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("active"));
- btn.classList.add("active");
- document.getElementById("pageTitle").textContent=btn.textContent;
+function loginGoogle(){
+ if(!auth){document.getElementById('message').textContent='ابتدا تنظیمات Firebase را تکمیل کنید.';return}
+ auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>{
+  document.getElementById('message').textContent=t('loginError')+' '+e.message;
+ });
 }
-function total(arr){return arr.reduce((s,x)=>s+x.total,0)}
-function escapeText(s){
- return String(s).replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[c]));
+function logout(){if(auth)auth.signOut()}
+function listenRecords(){
+ db.collection('users').doc(currentUser.uid).collection('entries')
+ .orderBy('date','desc').onSnapshot(snapshot=>{
+  records=snapshot.docs.map(d=>({id:d.id,...d.data()}));
+  render();
+ },error=>console.error(error));
+}
+document.getElementById('date').value=new Date().toISOString().slice(0,10);
+
+document.getElementById('entryForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ if(!currentUser)return;
+ const amount=Number(document.getElementById('amount').value);
+ const cost=Number(document.getElementById('cost').value||0);
+ const weight=Number(document.getElementById('weight').value||0);
+ if(currentType==='sale'&&cost>amount){
+  alert('قیمت تمام‌شده نمی‌تواند از مبلغ فروش بیشتر باشد.');return;
+ }
+ const data={
+  type:currentType,
+  date:document.getElementById('date').value,
+  customer:document.getElementById('customer').value.trim(),
+  amount,weight,
+  cost:currentType==='sale'?cost:0,
+  karat:currentType==='expense'?'':document.getElementById('karat').value,
+  createdAt:firebase.firestore.FieldValue.serverTimestamp()
+ };
+ try{
+  await db.collection('users').doc(currentUser.uid).collection('entries').add(data);
+  e.target.reset();
+  document.getElementById('date').value=new Date().toISOString().slice(0,10);
+  document.getElementById('weight').disabled=false;
+  document.getElementById('weight').required=true;
+  document.getElementById('costField').style.display='block';
+  document.getElementById('karatField').style.display='block';
+  setType('sale',document.getElementById('saleTab'));
+ }catch(error){alert('خطا در ذخیره اطلاعات: '+error.message)}
+});
+
+function startOfWeek(){
+ const d=new Date();d.setHours(0,0,0,0);
+ const day=(d.getDay()+6)%7;
+ d.setDate(d.getDate()-day);
+ return d.toISOString().slice(0,10);
 }
 function render(){
- document.getElementById("totalSales").textContent=total(data.sales).toLocaleString();
- document.getElementById("totalPurchases").textContent=total(data.purchases).toLocaleString();
- document.getElementById("totalCustomers").textContent=data.customers.length;
- document.getElementById("difference").textContent=
- (total(data.sales)-total(data.purchases)).toLocaleString();
+ if(!document.getElementById('entries'))return;
+ const start=startOfWeek();
+ const week=records.filter(r=>r.date>=start);
+ const sales=week.filter(r=>r.type==='sale');
+ const expenses=week.filter(r=>r.type==='expense');
+ const profit=sales.reduce((s,r)=>s+(Number(r.amount)-Number(r.cost||0)),0);
+ const loss=sales.reduce((s,r)=>s+Math.max(0,Number(r.cost||0)-Number(r.amount)),0);
+ const expenseTotal=expenses.reduce((s,r)=>s+Number(r.amount),0);
+ document.getElementById('weekProfit').textContent=money(profit-expenseTotal);
+ document.getElementById('weekLoss').textContent=money(loss);
+ document.getElementById('weekSales').textContent=money(sales.reduce((s,r)=>s+Number(r.amount),0));
+ document.getElementById('weekExpenses').textContent=money(expenseTotal);
+ document.getElementById('recordCount').textContent=money(records.length);
 
- ["sales","purchases"].forEach(type=>{
- let target=document.getElementById(type+"Rows");
- target.innerHTML=data[type].slice().reverse().map(x=>`
- <tr><td>${x.date}</td><td>${escapeText(x.person)}</td>
- <td>${x.weight} g</td><td>${x.total.toLocaleString()} ${x.currency}</td>
- <td><button onclick="removeItem('${type}',${x.id})">حذف</button></td></tr>
- `).join("")||'<tr><td colspan="5">موردی ثبت نشده</td></tr>';
- });
- document.getElementById("customerRows").innerHTML=
- data.customers.map(x=>`<tr><td>${escapeText(x.name)}</td>
- <td>${escapeText(x.phone)}</td>
- <td><button onclick="removeCustomer(${x.id})">حذف</button></td></tr>`
- ).join("")||'<tr><td colspan="3">موردی ثبت نشده</td></tr>';
-
- let bought=data.purchases.reduce((s,x)=>s+x.weight,0);
- let sold=data.sales.reduce((s,x)=>s+x.weight,0);
- document.getElementById("boughtWeight").textContent=bought.toFixed(3)+" g";
- document.getElementById("soldWeight").textContent=sold.toFixed(3)+" g";
- document.getElementById("stockWeight").textContent=(bought-sold).toFixed(3)+" g";
-
- let recent=[...data.sales.map(x=>({...x,kind:"فروش"})),
- ...data.purchases.map(x=>({...x,kind:"خرید"}))]
- .sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8);
- document.getElementById("recentRows").innerHTML=recent.map(x=>`
- <tr><td>${x.date}</td><td>${x.kind}</td><td>${escapeText(x.person)}</td>
- <td>${x.weight} g</td><td>${x.total.toLocaleString()} ${x.currency}</td></tr>
- `).join("")||'<tr><td colspan="5">موردی ثبت نشده</td></tr>';
+ const tbody=document.getElementById('entries');
+ if(!records.length){tbody.innerHTML=`<tr><td colspan="7" class="empty">${t('empty')}</td></tr>`;return}
+ tbody.innerHTML=records.map(r=>{
+  const name=r.type==='sale'?t('saleName'):r.type==='purchase'?t('purchaseName'):t('expenseName');
+  const p=r.type==='sale'?Number(r.amount)-Number(r.cost||0):0;
+  return `<tr>
+   <td>${esc(r.date)}</td><td>${name}</td>
+   <td>${esc(r.customer||'—')}</td>
+   <td>${r.type==='expense'?'—':money(r.weight)+' g'}</td>
+   <td>${money(r.amount)}</td>
+   <td class="${p>=0?'green':'red'}">${r.type==='sale'?money(p):'—'}</td>
+   <td><button class="delete" onclick="removeEntry('${r.id}')">×</button></td>
+  </tr>`;
+ }).join('');
 }
-function addTransaction(e,type){
- e.preventDefault();
- let f=new FormData(e.target);
- let weight=Number(f.get("weight"));
- let price=Number(f.get("price"));
- data[type].push({
- id:Date.now(),person:f.get("person"),date:f.get("date"),
- weight,price,karat:f.get("karat"),
- currency:f.get("currency"),total:weight*price
- });
- e.target.reset();save();
+async function removeEntry(id){
+ if(!confirm(lang==='fa'?'این مورد حذف شود؟':'Delete this record?'))return;
+ await db.collection('users').doc(currentUser.uid).collection('entries').doc(id).delete();
 }
-document.getElementById("saleForm").addEventListener("submit",e=>addTransaction(e,"sales"));
-document.getElementById("purchaseForm").addEventListener("submit",e=>addTransaction(e,"purchases"));
-document.getElementById("customerForm").addEventListener("submit",e=>{
- e.preventDefault();
- let f=new FormData(e.target);
- data.customers.push({id:Date.now(),name:f.get("name"),phone:f.get("phone")});
- e.target.reset();save();
-});
-function removeItem(type,id){
- if(confirm("حذف شود؟")){data[type]=data[type].filter(x=>x.id!==id);save()}
-}
-function removeCustomer(id){
- if(confirm("حذف شود؟")){data.customers=data.customers.filter(x=>x.id!==id);save()}
-}
-applyTheme();
-toggleLanguage();
-render();
+document.getElementById('today').textContent=new Date().toLocaleDateString();
+applyLanguage();
+startFirebase();
 </script>
 </body>
 </html>
