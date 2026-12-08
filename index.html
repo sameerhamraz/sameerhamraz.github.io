@@ -1,77 +1,58 @@
 
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gold Ledger | Accounting</title>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gold Ledger</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{
- --bg:#101114;--panel:#191a20;--panel2:#202128;--text:#f5f5f5;
- --muted:#9699a5;--gold:#d6ae55;--gold2:#f2d48b;
- --border:#2b2d35;--green:#42c99a;--red:#f07878;
-}
-body.light{
- --bg:#f3f4f7;--panel:#fff;--panel2:#f0f1f5;--text:#20212a;
- --muted:#747987;--gold:#a77b22;--gold2:#c39536;
- --border:#e3e5eb;--green:#168b66;--red:#d84d55;
-}
+:root{--bg:#101114;--panel:#191a20;--panel2:#202128;--text:#f5f5f5;--muted:#9699a5;--gold:#d6ae55;--border:#2b2d35;--green:#42c99a;--red:#f07878}
+body.light{--bg:#f3f4f7;--panel:#fff;--panel2:#f0f1f5;--text:#20212a;--muted:#747987;--gold:#a77b22;--border:#e3e5eb;--green:#168b66;--red:#d84d55}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Vazirmatn,Inter,sans-serif;transition:.2s}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Vazirmatn,sans-serif}
 button,input,select{font:inherit}
 button{cursor:pointer}
 .login{min-height:100vh;display:grid;place-items:center;padding:20px}
-.login-card{width:min(420px,100%);background:var(--panel);border:1px solid var(--border);border-radius:24px;padding:35px;text-align:center}
-.logo{width:60px;height:60px;border-radius:18px;background:linear-gradient(135deg,#f4d98f,#a77b22);display:grid;place-items:center;color:#171717;font-size:27px;margin:auto auto 18px}
-.login h1{font-size:25px;margin:8px 0}
-.muted{color:var(--muted);font-size:13px}
-.google{width:100%;padding:13px;border:1px solid var(--border);background:var(--panel2);color:var(--text);border-radius:12px;margin-top:24px;font-weight:700}
-.google:hover{border-color:var(--gold)}
+.login-card{width:min(430px,100%);background:var(--panel);border:1px solid var(--border);border-radius:24px;padding:32px;text-align:center}
+.logo{width:60px;height:60px;border-radius:18px;background:linear-gradient(135deg,#f4d98f,#a77b22);display:grid;place-items:center;color:#171717;font-size:27px;margin:auto auto 15px}
 #app{display:none}
-.topbar{height:75px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 5%;background:var(--panel)}
-.brand{display:flex;align-items:center;gap:12px;font-weight:800}
-.brand-icon{width:40px;height:40px;border-radius:12px;background:var(--gold);color:#171717;display:grid;place-items:center;font-size:20px}
-.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:2px}
-.actions{display:flex;gap:8px;align-items:center}
-.icon-btn{border:1px solid var(--border);background:var(--panel2);color:var(--text);padding:9px 12px;border-radius:10px}
-.profile{font-size:12px;color:var(--muted);max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.layout{max-width:1200px;margin:30px auto;padding:0 20px}
-.welcome{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:25px}
-h2{font-size:23px;margin:0 0 5px}
-.gold-text{color:var(--gold2)}
-.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
-.card{background:var(--panel);border:1px solid var(--border);border-radius:17px;padding:20px;min-width:0}
-.card .label{font-size:12px;color:var(--muted)}
-.card .number{font-size:25px;font-weight:800;margin-top:12px;overflow-wrap:anywhere}
-.green{color:var(--green)}.red{color:var(--red)}.gold{color:var(--gold2)}
-.section{margin-top:25px;background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:22px}
-.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px}
-.section h3{margin:0;font-size:16px}
-.tabs{display:flex;gap:8px;flex-wrap:wrap}
-.tab{border:1px solid var(--border);background:var(--panel2);color:var(--muted);padding:9px 14px;border-radius:10px;font-size:12px}
-.tab.active{background:var(--gold);border-color:var(--gold);color:#171717;font-weight:800}
-.form-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
-.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:7px}
-.field input,.field select{width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:12px;outline:none}
-.field input:focus,.field select:focus{border-color:var(--gold)}
-.primary{background:var(--gold);color:#171717;border:0;border-radius:10px;padding:12px 20px;font-weight:800}
-.primary:hover{background:var(--gold2)}
-.submit-row{margin-top:15px;display:flex;justify-content:flex-end}
-.table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:600px}
-th,td{text-align:right;padding:13px 10px;border-bottom:1px solid var(--border);font-size:12px}
-th{color:var(--muted);font-weight:600}
-td{color:var(--text)}
-.delete{border:0;background:transparent;color:var(--red);font-size:17px}
-.empty{text-align:center;color:var(--muted);padding:30px}
-.note{font-size:11px;color:var(--muted);line-height:2;margin-top:14px}
-#message{font-size:12px;color:var(--gold2);margin-top:12px}
-@media(max-width:800px){.cards{grid-template-columns:repeat(2,1fr)}.form-grid{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:500px){.layout{padding:0 12px;margin:20px auto}.topbar{padding:0 12px}.profile{display:none}.welcome{align-items:flex-start;flex-direction:column}.cards{gap:9px}.card{padding:14px}.card .number{font-size:20px}.section{padding:15px}.form-grid{grid-template-columns:1fr}.brand{font-size:13px}}
+.topbar{min-height:70px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:12px 4%;background:var(--panel);gap:12px}
+.brand{font-weight:800;display:flex;align-items:center;gap:10px}
+.brand-icon{width:39px;height:39px;border-radius:12px;background:var(--gold);color:#171717;display:grid;place-items:center}
+.actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.profile,.muted{color:var(--muted);font-size:12px}
+.layout{max-width:1250px;margin:25px auto;padding:0 16px}
+.welcome{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:12px}
+h1,h2,h3,p{margin-top:0}
+.gold{color:#f2d48b}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.card,.section{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:17px}
+.card .label{color:var(--muted);font-size:12px}
+.number{font-size:23px;font-weight:800;margin-top:8px;overflow-wrap:anywhere}
+.green{color:var(--green)}.red{color:var(--red)}
+.nav{display:flex;gap:7px;flex-wrap:wrap;margin:20px 0}
+.nav button,.icon-btn{border:1px solid var(--border);background:var(--panel2);color:var(--text);padding:9px 13px;border-radius:10px}
+.nav button.active{background:var(--gold);color:#171717;border-color:var(--gold);font-weight:800}
+.section{margin-top:15px}
+.section h3{font-size:16px;margin-bottom:15px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+.field input,.field select{width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:9px;padding:11px}
+.primary{background:var(--gold);color:#171717;border:0;border-radius:10px;padding:11px 18px;font-weight:800}
+.danger{background:transparent;color:var(--red);border:1px solid var(--border);border-radius:8px;padding:5px 9px}
+.row-actions{display:flex;justify-content:flex-end;margin-top:13px}
+.table-wrap{overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{text-align:right;padding:11px 8px;border-bottom:1px solid var(--border);font-size:12px}
+th{color:var(--muted)}
+.empty{text-align:center;color:var(--muted);padding:25px}
+.note{font-size:11px;color:var(--muted);line-height:1.9;margin-top:12px}
+#msg{margin-top:12px;color:var(--gold);font-size:12px}
+.hidden{display:none!important}
+@media(max-width:850px){.cards{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.grid{grid-template-columns:1fr}.topbar{padding:10px}.profile{display:none}.welcome{align-items:flex-start;flex-direction:column}.layout{padding:0 10px}.number{font-size:19px}}
 </style>
 </head>
 <body>
@@ -79,284 +60,319 @@ td{color:var(--text)}
 <div class="login" id="login">
  <div class="login-card">
   <div class="logo">◆</div>
-  <h1>Gold <span class="gold-text">Ledger</span></h1>
-  <p class="muted" id="loginDesc">سیستم هوشمند حسابداری طلافروشی</p>
-  <button class="google" onclick="loginGoogle()">✦ &nbsp; ورود با حساب Google</button>
-  <div id="message"></div>
-  <p class="note">اطلاعات هر حساب به‌صورت جداگانه ذخیره می‌شود.</p>
+  <h1>Gold <span class="gold">Ledger</span></h1>
+  <p class="muted">سیستم حسابداری و مدیریت طلافروشی</p>
+  <button class="primary" onclick="signIn()">ورود با حساب Google</button>
+  <div id="msg"></div>
+  <p class="note">اطلاعات هر حساب جداگانه ذخیره می‌شود.</p>
  </div>
 </div>
 
 <div id="app">
- <header class="topbar">
-  <div class="brand">
-   <div class="brand-icon">◆</div>
-   <div>GOLD LEDGER<small>ACCOUNTING SYSTEM</small></div>
-  </div>
-  <div class="actions">
-   <span class="profile" id="userEmail"></span>
-   <button class="icon-btn" onclick="toggleLanguage()" id="langBtn">EN</button>
-   <button class="icon-btn" onclick="toggleTheme()" id="themeBtn">☀</button>
-   <button class="icon-btn" onclick="logout()" id="logoutBtn">خروج</button>
-  </div>
- </header>
+<header class="topbar">
+ <div class="brand">
+  <div class="brand-icon">◆</div>
+  <div>GOLD LEDGER<div class="muted">ACCOUNTING SYSTEM</div></div>
+ </div>
+ <div class="actions">
+  <span class="profile" id="email"></span>
+  <button class="icon-btn" onclick="toggleTheme()">◐</button>
+  <button class="icon-btn" onclick="toggleLang()" id="langBtn">EN</button>
+  <button class="icon-btn" onclick="signOut()">خروج</button>
+ </div>
+</header>
 
- <main class="layout">
-  <div class="welcome">
-   <div>
-    <h2 id="hello">خوش آمدید</h2>
-    <div class="muted" id="today"></div>
-   </div>
-   <div class="gold-text" style="font-weight:800">◆ GOLD LEDGER</div>
-  </div>
+<main class="layout">
+<div class="welcome">
+ <div><h2>خوش آمدید</h2><div class="muted" id="today"></div></div>
+ <b class="gold">◆ GOLD LEDGER</b>
+</div>
 
-  <div class="cards">
-   <div class="card"><div class="label" id="profitLabel">فایده خالص این هفته</div><div class="number green" id="weekProfit">0</div></div>
-   <div class="card"><div class="label" id="lossLabel">زیان معاملات این هفته</div><div class="number red" id="weekLoss">0</div></div>
-   <div class="card"><div class="label" id="salesLabel">مجموع فروش این هفته</div><div class="number gold" id="weekSales">0</div></div>
-   <div class="card"><div class="label" id="expenseLabel">مصارف این هفته</div><div class="number" id="weekExpenses">0</div></div>
-  </div>
+<div class="cards">
+ <div class="card"><div class="label">موجودی طلا (گرام)</div><div class="number gold" id="stock">0</div></div>
+ <div class="card"><div class="label">طلب دوکان از مردم</div><div class="number green" id="owedToUs">0</div></div>
+ <div class="card"><div class="label">قرض دوکان به مردم</div><div class="number red" id="weOwe">0</div></div>
+ <div class="card"><div class="label">باقی‌حساب وجوره مال</div><div class="number" id="consignmentBalance">0</div></div>
+</div>
 
-  <div class="section">
-   <div class="section-head"><h3 id="newEntry">ثبت معامله جدید</h3></div>
-   <div class="tabs">
-    <button class="tab active" onclick="setType('sale',this)" id="saleTab">فروش طلا</button>
-    <button class="tab" onclick="setType('purchase',this)" id="purchaseTab">خرید طلا</button>
-    <button class="tab" onclick="setType('expense',this)" id="expenseTab">مصارف</button>
-   </div>
-   <form id="entryForm" style="margin-top:20px">
-    <div class="form-grid">
-     <div class="field"><label id="dateLabel">تاریخ</label><input type="date" id="date" required></div>
-     <div class="field"><label id="customerLabel">نام مشتری / توضیحات</label><input id="customer" placeholder="نام مشتری"></div>
-     <div class="field"><label id="weightLabel">وزن (گرام)</label><input type="number" id="weight" step="0.001" min="0" placeholder="0.000"></div>
-     <div class="field"><label id="amountLabel">مبلغ معامله (افغانی)</label><input type="number" id="amount" min="0" step="0.01" required placeholder="0"></div>
-     <div class="field" id="costField"><label id="costLabel">قیمت تمام‌شده طلا (افغانی)</label><input type="number" id="cost" min="0" step="0.01" placeholder="0"></div>
-     <div class="field" id="karatField"><label id="karatLabel">عیار</label>
-      <select id="karat"><option>24</option><option>22</option><option selected>18</option><option>21</option><option>14</option></select>
-     </div>
-    </div>
-    <div class="submit-row"><button class="primary" type="submit" id="saveBtn">+ ثبت اطلاعات</button></div>
-   </form>
-   <div class="note" id="formNote">برای محاسبه دقیق سود فروش، قیمت تمام‌شده همان طلای فروخته‌شده را وارد کنید.</div>
-  </div>
+<div class="nav" id="nav">
+ <button class="active" data-page="dashboard">داشبورد</button>
+ <button data-page="transactions">خرید و فروش</button>
+ <button data-page="inventory">موجودی دوکان</button>
+ <button data-page="debts">قرض مردم</button>
+ <button data-page="consignment">وجوره مال</button>
+ <button data-page="expenses">مصارف</button>
+</div>
 
-  <div class="section">
-   <div class="section-head">
-    <h3 id="historyTitle">تاریخچه معاملات</h3>
-    <span class="muted" id="recordCount">0</span>
-   </div>
-   <div class="table-wrap">
-    <table>
-     <thead><tr>
-      <th id="thDate">تاریخ</th><th id="thType">نوع</th><th id="thCustomer">مشتری / توضیحات</th>
-      <th id="thWeight">وزن</th><th id="thAmount">مبلغ</th><th id="thProfit">سود / زیان</th><th></th>
-     </tr></thead>
-     <tbody id="entries"><tr><td colspan="7" class="empty">هنوز اطلاعاتی ثبت نشده است.</td></tr></tbody>
-    </table>
-   </div>
+<section class="section page" id="dashboard">
+ <h3>خلاصه حساب‌ها</h3>
+ <p class="note">برای ثبت موجودی آغازین، یک حرکت ورود ثبت کنید.</p>
+ <div class="cards">
+  <div class="card"><div class="label">فروش این هفته</div><div class="number" id="weeklySales">0</div></div>
+  <div class="card"><div class="label">مصارف این هفته</div><div class="number" id="weeklyExpenses">0</div></div>
+  <div class="card"><div class="label">سود تقریبی این هفته</div><div class="number green" id="weeklyProfit">0</div></div>
+  <div class="card"><div class="label">تعداد معاملات</div><div class="number" id="transactionCount">0</div></div>
+ </div>
+</section>
+
+<section class="section page hidden" id="transactions">
+ <h3>ثبت خرید یا فروش طلا</h3>
+ <form id="transactionForm">
+  <div class="grid">
+   <div class="field"><label>نوع معامله</label><select id="trType"><option value="sale">فروش</option><option value="purchase">خرید</option></select></div>
+   <div class="field"><label>تاریخ</label><input type="date" id="trDate" required></div>
+   <div class="field"><label>نام مشتری</label><input id="trName"></div>
+   <div class="field"><label>وزن (گرام)</label><input type="number" id="trWeight" step=".001" min="0" required></div>
+   <div class="field"><label>عیار</label><select id="trKarat"><option>18</option><option>21</option><option>22</option><option>24</option><option>14</option></select></div>
+   <div class="field"><label>مبلغ (افغانی)</label><input type="number" id="trAmount" min="0" step=".01" required></div>
+   <div class="field"><label>قیمت تمام‌شده</label><input type="number" id="trCost" min="0" step=".01" value="0"></div>
   </div>
-  <p class="note" id="footerNote">Gold Ledger — اطلاعات شما به حساب Google تان وصل است.</p>
- </main>
+  <div class="row-actions"><button class="primary">ثبت معامله</button></div>
+ </form>
+ <div class="table-wrap"><table><thead><tr><th>تاریخ</th><th>نوع</th><th>مشتری</th><th>وزن</th><th>عیار</th><th>مبلغ</th><th>سود</th><th></th></tr></thead><tbody id="trRows"></tbody></table></div>
+</section>
+
+<section class="section page hidden" id="inventory">
+ <h3>موجودی دوکان</h3>
+ <form id="inventoryForm">
+  <div class="grid">
+   <div class="field"><label>نوع حرکت</label><select id="invDirection"><option value="in">ورود</option><option value="out">خروج</option></select></div>
+   <div class="field"><label>تاریخ</label><input type="date" id="invDate" required></div>
+   <div class="field"><label>شرح / منبع</label><input id="invNote"></div>
+   <div class="field"><label>وزن</label><input type="number" id="invWeight" step=".001" min=".001" required></div>
+   <div class="field"><label>عیار</label><select id="invKarat"><option>18</option><option>21</option><option>22</option><option>24</option><option>14</option></select></div>
+  </div>
+  <div class="row-actions"><button class="primary">ثبت موجودی</button></div>
+ </form>
+ <div class="table-wrap"><table><thead><tr><th>تاریخ</th><th>حرکت</th><th>شرح</th><th>وزن</th><th>عیار</th><th></th></tr></thead><tbody id="invRows"></tbody></table></div>
+</section>
+
+<section class="section page hidden" id="debts">
+ <h3>حساب قرض مردم و دوکان</h3>
+ <form id="debtForm">
+  <div class="grid">
+   <div class="field"><label>جهت حساب</label><select id="debtDirection"><option value="receivable">مردم به دوکان قرض‌دار اند</option><option value="payable">دوکان به مردم قرض‌دار است</option></select></div>
+   <div class="field"><label>نام شخص</label><input id="debtName" required></div>
+   <div class="field"><label>تاریخ</label><input type="date" id="debtDate" required></div>
+   <div class="field"><label>مبلغ اصلی</label><input type="number" id="debtAmount" min=".01" step=".01" required></div>
+   <div class="field"><label>شرح</label><input id="debtNote"></div>
+  </div>
+  <div class="row-actions"><button class="primary">ثبت قرض</button></div>
+ </form>
+ <div class="table-wrap"><table><thead><tr><th>تاریخ</th><th>شخص</th><th>جهت</th><th>اصل قرض</th><th>پرداخت</th><th>باقی</th><th>پرداخت جدید</th><th></th></tr></thead><tbody id="debtRows"></tbody></table></div>
+</section>
+
+<section class="section page hidden" id="consignment">
+ <h3>وجوره مال</h3>
+ <form id="consignForm">
+  <div class="grid">
+   <div class="field"><label>نام صاحب مال</label><input id="coName" required></div>
+   <div class="field"><label>تاریخ دریافت</label><input type="date" id="coDate" required></div>
+   <div class="field"><label>نوع مال / شرح</label><input id="coDescription" required></div>
+   <div class="field"><label>وزن (گرام)</label><input type="number" id="coWeight" step=".001" min="0" value="0"></div>
+   <div class="field"><label>عیار</label><select id="coKarat"><option>18</option><option>21</option><option>22</option><option>24</option><option>14</option></select></div>
+   <div class="field"><label>ارزش حساب (افغانی)</label><input type="number" id="coAmount" min=".01" step=".01" required></div>
+  </div>
+  <div class="row-actions"><button class="primary">ثبت وجوره مال</button></div>
+ </form>
+ <div class="table-wrap"><table><thead><tr><th>تاریخ</th><th>صاحب مال</th><th>شرح</th><th>وزن</th><th>عیار</th><th>ارزش</th><th>پرداخت</th><th>باقی</th><th>تصفیه</th><th></th></tr></thead><tbody id="coRows"></tbody></table></div>
+</section>
+
+<section class="section page hidden" id="expenses">
+ <h3>ثبت مصارف</h3>
+ <form id="expenseForm">
+  <div class="grid">
+   <div class="field"><label>تاریخ</label><input type="date" id="exDate" required></div>
+   <div class="field"><label>نوع مصرف</label><input id="exCategory" required></div>
+   <div class="field"><label>مبلغ</label><input type="number" id="exAmount" min=".01" step=".01" required></div>
+   <div class="field"><label>توضیحات</label><input id="exNote"></div>
+  </div>
+  <div class="row-actions"><button class="primary">ثبت مصرف</button></div>
+ </form>
+ <div class="table-wrap"><table><thead><tr><th>تاریخ</th><th>نوع</th><th>توضیحات</th><th>مبلغ</th><th></th></tr></thead><tbody id="exRows"></tbody></table></div>
+</section>
+<p class="note">Gold Ledger — سیستم حسابداری طلافروشی</p>
+</main>
 </div>
 
 <script>
-// 1. تنظیمات Firebase خود را اینجا وارد کنید
-const firebaseConfig = {
- apiKey: "YOUR_API_KEY",
- authDomain: "YOUR_PROJECT.firebaseapp.com",
- projectId: "YOUR_PROJECT_ID",
- storageBucket: "YOUR_PROJECT.appspot.com",
- messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
- appId: "YOUR_APP_ID"
-};
+// اطلاعات پروژه Supabase را اینجا وارد کنید
+const SUPABASE_URL="YOUR_SUPABASE_URL";
+const SUPABASE_ANON_KEY="YOUR_SUPABASE_PUBLISHABLE_KEY";
 
-let db, auth, currentUser, records=[];
-let currentType='sale';
-let lang=localStorage.getItem('gl-lang')||'fa';
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+let user=null;
+let cache={transactions:[],inventory:[],debts:[],consignments:[],expenses:[]};
+const $=id=>document.getElementById(id);
+const today=new Date().toISOString().slice(0,10);
+["trDate","invDate","debtDate","coDate","exDate"].forEach(id=>$(id).value=today);
 
-const words={
- fa:{
-  desc:'سیستم هوشمند حسابداری طلافروشی',login:'ورود با حساب Google',
-  hello:'خوش آمدید',profit:'فایده خالص این هفته',loss:'زیان معاملات این هفته',
-  sales:'مجموع فروش این هفته',expenses:'مصارف این هفته',newEntry:'ثبت معامله جدید',
-  sale:'فروش طلا',purchase:'خرید طلا',expense:'مصارف',date:'تاریخ',
-  customer:'نام مشتری / توضیحات',weight:'وزن (گرام)',amount:'مبلغ معامله (افغانی)',
-  cost:'قیمت تمام‌شده طلا (افغانی)',karat:'عیار',save:'ثبت اطلاعات',
-  note:'برای محاسبه دقیق سود فروش، قیمت تمام‌شده همان طلای فروخته‌شده را وارد کنید.',
-  history:'تاریخچه معاملات',thDate:'تاریخ',thType:'نوع',thCustomer:'مشتری / توضیحات',
-  thWeight:'وزن',thAmount:'مبلغ',thProfit:'سود / زیان',empty:'هنوز اطلاعاتی ثبت نشده است.',
-  logout:'خروج',footer:'Gold Ledger — اطلاعات شما به حساب Google تان وصل است.',
-  saleName:'فروش',purchaseName:'خرید',expenseName:'مصرف',delete:'حذف',
-  loginError:'ورود ناموفق بود. تنظیمات Firebase را بررسی کنید.'
- },
- en:{
-  desc:'Smart Gold Shop Accounting System',login:'Sign in with Google',
-  hello:'Welcome back',profit:'Net profit this week',loss:'Trading loss this week',
-  sales:'Total sales this week',expenses:'Expenses this week',newEntry:'Add new transaction',
-  sale:'Gold Sale',purchase:'Gold Purchase',expense:'Expenses',date:'Date',
-  customer:'Customer / Description',weight:'Weight (grams)',amount:'Transaction amount (AFN)',
-  cost:'Gold cost basis (AFN)',karat:'Karat',save:'Save record',
-  note:'For accurate sales profit, enter the cost basis of the gold sold.',
-  history:'Transaction history',thDate:'Date',thType:'Type',thCustomer:'Customer / Description',
-  thWeight:'Weight',thAmount:'Amount',thProfit:'Profit / Loss',empty:'No records yet.',
-  logout:'Sign out',footer:'Gold Ledger — Your data is connected to your Google account.',
-  saleName:'Sale',purchaseName:'Purchase',expenseName:'Expense',delete:'Delete',
-  loginError:'Login failed. Check your Firebase configuration.'
- }
-};
-function t(key){return words[lang][key]||key}
-function money(n){return new Intl.NumberFormat(lang==='fa'?'fa-AF':'en-US',{maximumFractionDigits:2}).format(Number(n)||0)}
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function money(n){return new Intl.NumberFormat("en-US",{maximumFractionDigits:2}).format(Number(n)||0)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function toggleTheme(){document.body.classList.toggle("light");localStorage.setItem("gl-theme",document.body.classList.contains("light")?"light":"dark")}
+if(localStorage.getItem("gl-theme")==="light")document.body.classList.add("light");
+function toggleLang(){alert("ترجمه کامل انگلیسی در نسخه بعدی تکمیل می‌شود.")}
 
-function applyLanguage(){
- document.documentElement.lang=lang;
- document.documentElement.dir=lang==='fa'?'rtl':'ltr';
- const ids={
- loginDesc:'desc',hello:'hello',profitLabel:'profit',lossLabel:'loss',
- salesLabel:'sales',expenseLabel:'expenses',newEntry:'newEntry',
- saleTab:'sale',purchaseTab:'purchase',expenseTab:'expense',
- dateLabel:'date',customerLabel:'customer',weightLabel:'weight',
- amountLabel:'amount',costLabel:'cost',karatLabel:'karat',
- saveBtn:'save',formNote:'note',historyTitle:'history',
- thDate:'thDate',thType:'thType',thCustomer:'thCustomer',
- thWeight:'thWeight',thAmount:'thAmount',thProfit:'thProfit',
- logoutBtn:'logout',footerNote:'footer'
- };
- Object.entries(ids).forEach(([id,key])=>document.getElementById(id).textContent=t(key));
- document.getElementById('langBtn').textContent=lang==='fa'?'EN':'دری';
- document.getElementById('loginDesc').textContent=t('desc');
- render();
-}
-function toggleLanguage(){lang=lang==='fa'?'en':'fa';localStorage.setItem('gl-lang',lang);applyLanguage()}
-function toggleTheme(){document.body.classList.toggle('light');localStorage.setItem('gl-theme',document.body.classList.contains('light')?'light':'dark')}
-if(localStorage.getItem('gl-theme')==='light')document.body.classList.add('light');
-
-function setType(type,btn){
- currentType=type;
- document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
- btn.classList.add('active');
- document.getElementById('costField').style.display=type==='sale'?'block':'none';
- document.getElementById('karatField').style.display=type==='expense'?'none':'block';
- document.getElementById('weight').required=type!=='expense';
- document.getElementById('weight').disabled=type==='expense';
-}
-function startFirebase(){
- if(firebaseConfig.apiKey==='YOUR_API_KEY')return;
- firebase.initializeApp(firebaseConfig);
- auth=firebase.auth();
- db=firebase.firestore();
- auth.onAuthStateChanged(user=>{
-  if(user){
-   currentUser=user;
-   document.getElementById('login').style.display='none';
-   document.getElementById('app').style.display='block';
-   document.getElementById('userEmail').textContent=user.email;
-   listenRecords();
-  }else{
-   document.getElementById('login').style.display='grid';
-   document.getElementById('app').style.display='none';
-  }
+async function signIn(){
+ const {error}=await client.auth.signInWithOAuth({
+  provider:"google",
+  options:{redirectTo:location.href.split("#")[0]}
  });
+ if(error)alert(error.message);
 }
-function loginGoogle(){
- if(!auth){document.getElementById('message').textContent='ابتدا تنظیمات Firebase را تکمیل کنید.';return}
- auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>{
-  document.getElementById('message').textContent=t('loginError')+' '+e.message;
- });
-}
-function logout(){if(auth)auth.signOut()}
-function listenRecords(){
- db.collection('users').doc(currentUser.uid).collection('entries')
- .orderBy('date','desc').onSnapshot(snapshot=>{
-  records=snapshot.docs.map(d=>({id:d.id,...d.data()}));
-  render();
- },error=>console.error(error));
-}
-document.getElementById('date').value=new Date().toISOString().slice(0,10);
+async function signOut(){await client.auth.signOut()}
 
-document.getElementById('entryForm').addEventListener('submit',async e=>{
- e.preventDefault();
- if(!currentUser)return;
- const amount=Number(document.getElementById('amount').value);
- const cost=Number(document.getElementById('cost').value||0);
- const weight=Number(document.getElementById('weight').value||0);
- if(currentType==='sale'&&cost>amount){
-  alert('قیمت تمام‌شده نمی‌تواند از مبلغ فروش بیشتر باشد.');return;
- }
- const data={
-  type:currentType,
-  date:document.getElementById('date').value,
-  customer:document.getElementById('customer').value.trim(),
-  amount,weight,
-  cost:currentType==='sale'?cost:0,
-  karat:currentType==='expense'?'':document.getElementById('karat').value,
-  createdAt:firebase.firestore.FieldValue.serverTimestamp()
- };
- try{
-  await db.collection('users').doc(currentUser.uid).collection('entries').add(data);
-  e.target.reset();
-  document.getElementById('date').value=new Date().toISOString().slice(0,10);
-  document.getElementById('weight').disabled=false;
-  document.getElementById('weight').required=true;
-  document.getElementById('costField').style.display='block';
-  document.getElementById('karatField').style.display='block';
-  setType('sale',document.getElementById('saleTab'));
- }catch(error){alert('خطا در ذخیره اطلاعات: '+error.message)}
+$("nav").addEventListener("click",e=>{
+ const b=e.target.closest("button[data-page]");
+ if(!b)return;
+ document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x===b));
+ document.querySelectorAll(".page").forEach(x=>x.classList.toggle("hidden",x.id!==b.dataset.page));
 });
 
-function startOfWeek(){
- const d=new Date();d.setHours(0,0,0,0);
- const day=(d.getDay()+6)%7;
- d.setDate(d.getDate()-day);
- return d.toISOString().slice(0,10);
+async function loadTable(table){
+ const {data,error}=await client.from("gl_"+table).select("*").order("created_at",{ascending:false});
+ if(error)throw error;
+ return data||[];
 }
-function render(){
- if(!document.getElementById('entries'))return;
- const start=startOfWeek();
- const week=records.filter(r=>r.date>=start);
- const sales=week.filter(r=>r.type==='sale');
- const expenses=week.filter(r=>r.type==='expense');
- const profit=sales.reduce((s,r)=>s+(Number(r.amount)-Number(r.cost||0)),0);
- const loss=sales.reduce((s,r)=>s+Math.max(0,Number(r.cost||0)-Number(r.amount)),0);
- const expenseTotal=expenses.reduce((s,r)=>s+Number(r.amount),0);
- document.getElementById('weekProfit').textContent=money(profit-expenseTotal);
- document.getElementById('weekLoss').textContent=money(loss);
- document.getElementById('weekSales').textContent=money(sales.reduce((s,r)=>s+Number(r.amount),0));
- document.getElementById('weekExpenses').textContent=money(expenseTotal);
- document.getElementById('recordCount').textContent=money(records.length);
+async function loadAll(){
+ try{
+  for(const k of Object.keys(cache))cache[k]=await loadTable(k);
+  render();
+ }catch(e){alert("خطا در دریافت اطلاعات: "+e.message)}
+}
+async function insert(table,row){
+ const {error}=await client.from("gl_"+table).insert({...row,user_id:user.id});
+ if(error)throw error;
+ await loadAll();
+}
+async function remove(table,id){
+ if(!confirm("این مورد حذف شود؟"))return;
+ const {error}=await client.from("gl_"+table).delete().eq("id",id);
+ if(error)alert(error.message);else await loadAll();
+}
+function delBtn(t,id){return `<button class="danger" onclick="remove('${t}','${id}')">حذف</button>`}
 
- const tbody=document.getElementById('entries');
- if(!records.length){tbody.innerHTML=`<tr><td colspan="7" class="empty">${t('empty')}</td></tr>`;return}
- tbody.innerHTML=records.map(r=>{
-  const name=r.type==='sale'?t('saleName'):r.type==='purchase'?t('purchaseName'):t('expenseName');
-  const p=r.type==='sale'?Number(r.amount)-Number(r.cost||0):0;
-  return `<tr>
-   <td>${esc(r.date)}</td><td>${name}</td>
-   <td>${esc(r.customer||'—')}</td>
-   <td>${r.type==='expense'?'—':money(r.weight)+' g'}</td>
-   <td>${money(r.amount)}</td>
-   <td class="${p>=0?'green':'red'}">${r.type==='sale'?money(p):'—'}</td>
-   <td><button class="delete" onclick="removeEntry('${r.id}')">×</button></td>
-  </tr>`;
- }).join('');
+function render(){
+ const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
+ const stock=sum(cache.inventory,x=>x.direction==="in"?Number(x.weight):-Number(x.weight));
+ $("stock").textContent=money(stock)+" g";
+ const due=cache.debts.map(d=>({...d,remaining:Number(d.amount)-Number(d.paid_amount||0)}));
+ $("owedToUs").textContent=money(sum(due.filter(x=>x.direction==="receivable"),x=>Math.max(0,x.remaining)));
+ $("weOwe").textContent=money(sum(due.filter(x=>x.direction==="payable"),x=>Math.max(0,x.remaining)));
+ $("consignmentBalance").textContent=money(sum(cache.consignments,x=>Number(x.amount)-Number(x.paid_amount||0)));
+ const weekStart=new Date();
+ weekStart.setDate(weekStart.getDate()-((weekStart.getDay()+6)%7));
+ const ws=weekStart.toISOString().slice(0,10);
+ const week=cache.transactions.filter(x=>x.date>=ws);
+ const sales=week.filter(x=>x.type==="sale");
+ const expenses=cache.expenses.filter(x=>x.date>=ws);
+ $("weeklySales").textContent=money(sum(sales,x=>Number(x.amount)));
+ $("weeklyExpenses").textContent=money(sum(expenses,x=>Number(x.amount)));
+ $("weeklyProfit").textContent=money(sum(sales,x=>Number(x.amount)-Number(x.cost||0))-sum(expenses,x=>Number(x.amount)));
+ $("transactionCount").textContent=cache.transactions.length;
+
+ $("trRows").innerHTML=cache.transactions.map(x=>`<tr>
+ <td>${esc(x.date)}</td><td>${x.type==="sale"?"فروش":"خرید"}</td>
+ <td>${esc(x.customer||"—")}</td><td>${money(x.weight)}</td>
+ <td>${esc(x.karat)}</td><td>${money(x.amount)}</td>
+ <td>${x.type==="sale"?money(Number(x.amount)-Number(x.cost||0)):"—"}</td>
+ <td>${delBtn("transactions",x.id)}</td></tr>`).join("")||'<tr><td colspan="8" class="empty">هنوز معامله‌ای ثبت نشده است.</td></tr>';
+
+ $("invRows").innerHTML=cache.inventory.map(x=>`<tr>
+ <td>${esc(x.date)}</td><td>${x.direction==="in"?"ورود":"خروج"}</td>
+ <td>${esc(x.note||"—")}</td><td>${money(x.weight)}</td>
+ <td>${esc(x.karat)}</td><td>${delBtn("inventory",x.id)}</td></tr>`).join("")||'<tr><td colspan="6" class="empty">موجودی ثبت نشده است.</td></tr>';
+
+ $("debtRows").innerHTML=due.map(x=>`<tr>
+ <td>${esc(x.date)}</td><td>${esc(x.person_name)}</td>
+ <td>${x.direction==="receivable"?"طلب دوکان":"قرض دوکان"}</td>
+ <td>${money(x.amount)}</td><td>${money(x.paid_amount)}</td>
+ <td>${money(x.remaining)}</td>
+ <td><button class="primary" onclick="payDebt('${x.id}',${x.remaining})">ثبت پرداخت</button></td>
+ <td>${delBtn("debts",x.id)}</td></tr>`).join("")||'<tr><td colspan="8" class="empty">قرضی ثبت نشده است.</td></tr>';
+
+ $("coRows").innerHTML=cache.consignments.map(x=>{
+ const rem=Number(x.amount)-Number(x.paid_amount||0);
+ return `<tr><td>${esc(x.date)}</td><td>${esc(x.owner_name)}</td>
+ <td>${esc(x.description)}</td><td>${money(x.weight)}</td>
+ <td>${esc(x.karat)}</td><td>${money(x.amount)}</td>
+ <td>${money(x.paid_amount)}</td><td>${money(rem)}</td>
+ <td><button class="primary" onclick="payConsignment('${x.id}',${rem})">تصفیه</button></td>
+ <td>${delBtn("consignments",x.id)}</td></tr>`;
+ }).join("")||'<tr><td colspan="10" class="empty">وجوره مالی ثبت نشده است.</td></tr>';
+
+ $("exRows").innerHTML=cache.expenses.map(x=>`<tr>
+ <td>${esc(x.date)}</td><td>${esc(x.category)}</td>
+ <td>${esc(x.note||"—")}</td><td>${money(x.amount)}</td>
+ <td>${delBtn("expenses",x.id)}</td></tr>`).join("")||'<tr><td colspan="5" class="empty">مصرفی ثبت نشده است.</td></tr>';
 }
-async function removeEntry(id){
- if(!confirm(lang==='fa'?'این مورد حذف شود؟':'Delete this record?'))return;
- await db.collection('users').doc(currentUser.uid).collection('entries').doc(id).delete();
+
+async function payDebt(id,remaining){
+ const v=Number(prompt("مبلغ پرداخت‌شده:",remaining));
+ if(!v||v<=0||v>remaining)return alert("مبلغ معتبر نیست.");
+ const row=cache.debts.find(x=>x.id===id);
+ const {error}=await client.from("gl_debts").update({paid_amount:Number(row.paid_amount||0)+v}).eq("id",id);
+ if(error)alert(error.message);else await loadAll();
 }
-document.getElementById('today').textContent=new Date().toLocaleDateString();
-applyLanguage();
-startFirebase();
+async function payConsignment(id,remaining){
+ const v=Number(prompt("مبلغ تصفیه:",remaining));
+ if(!v||v<=0||v>remaining)return alert("مبلغ معتبر نیست.");
+ const row=cache.consignments.find(x=>x.id===id);
+ const {error}=await client.from("gl_consignments").update({paid_amount:Number(row.paid_amount||0)+v}).eq("id",id);
+ if(error)alert(error.message);else await loadAll();
+}
+function form(id,fn){
+ $(id).addEventListener("submit",async e=>{
+  e.preventDefault();
+  try{
+   await fn();
+   e.target.reset();
+   ["trDate","invDate","debtDate","coDate","exDate"].forEach(k=>$(k).value=today);
+  }catch(err){alert("خطا: "+err.message)}
+ });
+}
+form("transactionForm",()=>insert("transactions",{
+ type:$("trType").value,date:$("trDate").value,customer:$("trName").value,
+ weight:Number($("trWeight").value),karat:$("trKarat").value,
+ amount:Number($("trAmount").value),cost:Number($("trCost").value||0)
+}));
+form("inventoryForm",()=>insert("inventory",{
+ direction:$("invDirection").value,date:$("invDate").value,
+ note:$("invNote").value,weight:Number($("invWeight").value),
+ karat:$("invKarat").value
+}));
+form("debtForm",()=>insert("debts",{
+ direction:$("debtDirection").value,person_name:$("debtName").value,
+ date:$("debtDate").value,amount:Number($("debtAmount").value),
+ paid_amount:0,note:$("debtNote").value
+}));
+form("consignForm",()=>insert("consignments",{
+ owner_name:$("coName").value,date:$("coDate").value,
+ description:$("coDescription").value,weight:Number($("coWeight").value||0),
+ karat:$("coKarat").value,amount:Number($("coAmount").value),paid_amount:0
+}));
+form("expenseForm",()=>insert("expenses",{
+ date:$("exDate").value,category:$("exCategory").value,
+ amount:Number($("exAmount").value),note:$("exNote").value
+}));
+
+async function boot(){
+ const {data:{session}}=await client.auth.getSession();
+ if(session){user=session.user;await showApp()}
+ client.auth.onAuthStateChange(async(_event,session)=>{
+  user=session?.user||null;
+  if(user)await showApp();
+  else{$("app").style.display="none";$("login").style.display="grid"}
+ });
+}
+async function showApp(){
+ $("login").style.display="none";
+ $("app").style.display="block";
+ $("email").textContent=user.email;
+ $("today").textContent=new Date().toLocaleDateString("fa-AF");
+ await loadAll();
+}
+boot();
 </script>
 </body>
 </html>
-
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /users/{userId}/entries/{entryId} {
-      allow read, write: if request.auth != null
-                         && request.auth.uid == userId;
-    }
-  }
-}
